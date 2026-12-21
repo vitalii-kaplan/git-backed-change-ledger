@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.2",
+  "project_id": "2026-12-GbCL",
+  "project": "Git-backed Change Ledger protocol and methodology",
+  "purpose": "Append-only record of material reviews, findings, edits, and validation performed while developing GbCL. It provides project continuity; the protocol documents and Git commits remain authoritative for the methodology and exact file changes.",
+  "maintenance": {
+    "read_at_start_of_future_work": true,
+    "append_new_activity_records": true,
+    "preserve_prior_records": true,
+    "date_basis": "Europe/Istanbul local date unless an entry says otherwise",
+    "protocol": "GbCL.md"
+  },
+  "gbcl": {
+    "external_changes_policy": "TARGET_LOCKDOWN"
+  },
+  "records": [
+    {
+      "id": "2026-12-21-establish-gbcl-project-baseline",
+      "change_uid": "1797876171",
+      "date": "2026-12-21",
+      "actor": "Vitalii Kaplan and Codex",
+      "message": "Establish GbCL project baseline",
+      "activity": "Established the first public repository baseline for developing the Git-backed Change Ledger protocol and methodology.",
+      "reviewed": [
+        "The initial tracked README.md and LICENSE",
+        "The pre-existing untracked GbCL.md protocol draft",
+        "The pre-existing untracked GbCL-External-Changes.md policy draft",
+        "The mature history-log.json structure used by the 2026-09-AU-visa project",
+        "Vitalii Kaplan's explicit authorization to include both protocol drafts in the initial baseline commit"
+      ],
+      "changes": [
+        "Replaced the placeholder README with a user-facing introduction, rationale, workflow, adoption guide, repository map, project status, and license link.",
+        "Initialized this append-only project ledger with stable project metadata, maintenance configuration, TARGET_LOCKDOWN external-change policy, and the first GbCL-linked record.",
+        "Adopted the existing GbCL.md and GbCL-External-Changes.md drafts into the repository baseline without attributing their earlier drafting to this activity."
+      ],
+      "key_findings": [
+        "Imperative ledger and commit-maintenance requirements belong in the GbCL protocol, while each project's ledger stores its identity, local configuration, and append-only activity records.",
+        "The change UID and identical short message provide a durable join between a ledger record and its Git commit without storing the commit hash in that record.",
+        "The external-change policy is behavioural configuration; validation and reporting evidence remain specific to each completed activity."
+      ],
+      "validation": [
+        "Validated history-log.json with jq.",
+        "Checked all relative Markdown links in README.md resolve to repository files.",
+        "Checked the working-tree and staged diffs for whitespace errors.",
+        "Confirmed the staged change contains only README.md, GbCL.md, GbCL-External-Changes.md, and history-log.json.",
+        "Confirmed the ledger change UID and message match the commit subject."
+      ],
+      "limitations": [
+        "The adopted protocol documents were pre-existing untracked drafts; this record establishes their repository baseline but does not reconstruct their earlier drafting history.",
+        "GbCL is a documented methodology rather than an automated enforcement tool.",
+        "AGENTS.md and further protocol refinements are outside this baseline change."
+      ]
+    }
+  ]
+}
