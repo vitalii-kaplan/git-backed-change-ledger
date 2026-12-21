@@ -50,6 +50,44 @@
         "GbCL is a documented methodology rather than an automated enforcement tool.",
         "AGENTS.md and further protocol refinements are outside this baseline change."
       ]
+    },
+    {
+      "id": "2026-12-21-add-project-local-ai-guidance",
+      "change_uid": "1797876713",
+      "date": "2026-12-21",
+      "actor": "Vitalii Kaplan and Codex",
+      "message": "Add project-local AI guidance",
+      "activity": "Added AI-oriented contributor context for maintaining the git-backed-change-ledger source repository while keeping it separate from the portable GbCL protocol.",
+      "reviewed": [
+        "README.md public explanation and repository contents",
+        "GbCL.md normative workflow and document model",
+        "GbCL-External-Changes.md conditional policy scope",
+        "The existing history-log.json baseline record",
+        "Vitalii Kaplan's required separation between human-facing README content and project-specific AI context"
+      ],
+      "changes": [
+        "Created AGENTS.md with the repository purpose, project-local status, document roles, authority boundaries, editing guidance, and documentation validation expectations.",
+        "Explicitly stated that AGENTS.md is not part of GbCL, is not an adoption template, and cannot be the sole location of a protocol requirement.",
+        "Updated README.md to identify AGENTS.md as project-local AI guidance and to tell adopters to create their own project guidance rather than copy this file."
+      ],
+      "key_findings": [
+        "README.md explains GbCL to human readers, while AGENTS.md orients AI contributors to this source repository.",
+        "Normative requirements belong in GbCL.md or GbCL-External-Changes.md; repository history belongs in history-log.json.",
+        "Removing AGENTS.md must not make the GbCL protocol incomplete or ambiguous."
+      ],
+      "validation": [
+        "Validated history-log.json with jq.",
+        "Checked relative Markdown links in README.md and AGENTS.md resolve to repository files and confirmed the public GitHub URL matches the account and repository name supplied by Vitalii Kaplan.",
+        "Compared the document-role descriptions against the current repository files and GbCL protocol boundaries.",
+        "Checked the working-tree and staged diffs for whitespace errors.",
+        "Confirmed the staged change contains only AGENTS.md, README.md, and history-log.json.",
+        "Confirmed the ledger change UID and message match the commit subject."
+      ],
+      "limitations": [
+        "AGENTS.md provides contributor context only and does not add or modify any GbCL requirement.",
+        "No current-repository-conventions section was added, as explicitly requested.",
+        "The GitHub URL was recorded from the repository name and account supplied by Vitalii Kaplan; no publication or push was performed in this activity."
+      ]
     }
   ]
 }
