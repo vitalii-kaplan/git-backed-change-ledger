@@ -70,7 +70,7 @@ GbCL extends an append-only `history-log.json`; it does not replace the project'
   "id": "2025-01-01-update-evidence-checklist",
   "change_uid": "1735689600",
   "date": "2025-01-01",
-  "actor": "Codex",
+  "actor": "AI assistant",
   "message": "Update evidence checklist",
   "activity": "Updated the evidence checklist after reviewing the current source documents.",
   "reviewed": [

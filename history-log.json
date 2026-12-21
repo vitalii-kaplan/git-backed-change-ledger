@@ -88,6 +88,49 @@
         "No current-repository-conventions section was added, as explicitly requested.",
         "The GitHub URL was recorded from the repository name and account supplied by Vitalii Kaplan; no publication or push was performed in this activity."
       ]
+    },
+    {
+      "id": "2026-12-21-add-portable-gbcl-starter-kit",
+      "change_uid": "1797877492",
+      "date": "2026-12-21",
+      "actor": "Vitalii Kaplan and Codex",
+      "message": "Add portable GbCL starter kit",
+      "activity": "Added a stable, application-neutral starter kit that can be copied into another Git repository and initialized by a human or AI assistant.",
+      "reviewed": [
+        "The working GbCL.md and GbCL-External-Changes.md protocol documents",
+        "README.md adoption guidance and repository map",
+        "AGENTS.md document roles and editing boundaries",
+        "The root history-log.json structure and current GbCL workflow",
+        "Vitalii Kaplan's requirement to retain working root protocol files while publishing stable same-named copies in starter-kit"
+      ],
+      "changes": [
+        "Created starter-kit/ with ADOPTION.md, stable protocol copies, GbCL-LICENSE, and a valid uninitialized history-log.json.",
+        "Made ADOPTION.md explicitly instruct an AI agent to inspect Git state, replace placeholders, confirm policy, remove the template section, generate a UID, add the Initialize GbCL record, validate, commit, and verify the result.",
+        "Added origin and MIT-license notices to the portable protocol copies and source and revision metadata to the ledger template.",
+        "Made the actor values in core and external-change protocol examples application-neutral.",
+        "Updated README.md with the copy-and-initialize workflow and exact application-neutral AI prompt.",
+        "Updated AGENTS.md to distinguish working root protocol documents from the deliberately promoted stable starter-kit snapshot."
+      ],
+      "key_findings": [
+        "The source repository can use GbCL itself while separately maintaining a stable copyable protocol snapshot.",
+        "The copied ledger should already be named history-log.json and remain valid JSON before initialization.",
+        "Removing the initialization-only template object before the first committed ledger record does not rewrite project history.",
+        "Application-specific AI guidance is optional; all initialization requirements are contained in portable, application-neutral files."
+      ],
+      "validation": [
+        "Validated the root and starter-kit history-log.json files with jq.",
+        "Confirmed starter-kit/history-log.json is uninitialized, contains the required placeholders, and has an empty records array.",
+        "Checked relative Markdown links in the root and starter-kit documentation.",
+        "Compared both portable protocol files with their working root sources apart from the starter-kit origin and license notices.",
+        "Checked the working-tree and staged diffs for whitespace errors.",
+        "Confirmed the staged change contains only the starter kit, README.md, AGENTS.md, and root history-log.json.",
+        "Confirmed the ledger change UID and message match the commit subject."
+      ],
+      "limitations": [
+        "The starter kit records its revision as a placeholder until an adopter identifies the release tag or source commit used.",
+        "No release tag or remote publication was created in this activity.",
+        "The starter-kit initialization procedure is documented and structurally validated but was not executed in a separate test repository."
+      ]
     }
   ]
 }

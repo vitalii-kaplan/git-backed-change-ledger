@@ -60,18 +60,21 @@ See [GbCL.md](GbCL.md) for the complete method. If unrelated changes are present
 
 ## Adopting GbCL in a project
 
-1. Add `GbCL.md` and, when external-change policies are needed, `GbCL-External-Changes.md` to the project or reference a controlled copy.
-2. Create a project-root `history-log.json` with a stable `project_id`, schema version, project purpose, policy configuration, and `records` array.
-3. Add project-specific guidance describing when future contributors should read the ledger and which project sources remain authoritative. Create that guidance for the adopting project; do not copy this repository's `AGENTS.md` as part of GbCL.
-4. Apply GbCL prospectively. Do not rewrite old commits merely to retrofit UIDs.
-5. Validate each ledger update with a JSON parser and review the exact staged scope before committing.
+Copy the contents of [`starter-kit/`](starter-kit/) into the root of the Git repository that will adopt GbCL. Then ask an AI assistant:
+
+> Initialize GbCL for this repository. Read and follow `ADOPTION.md`. Inspect the existing Git state before changing files, do not include unrelated work, initialize `history-log.json`, and create the first GbCL commit.
+
+[`starter-kit/ADOPTION.md`](starter-kit/ADOPTION.md) contains application-neutral instructions for both the user and the initializing AI agent. The copied `history-log.json` is valid JSON with an initialization-only `template` section; initialization replaces its placeholders, removes that section, and adds the first project record.
+
+Apply GbCL prospectively. Do not rewrite old commits merely to retrofit UIDs. Project-specific AI guidance may be created for the adopting project, but this source repository's `AGENTS.md` is not part of GbCL and must not be copied as an adoption requirement.
 
 Projects can retain their own descriptive ledger fields. GbCL defines the linkage and maintenance rules rather than forcing every project into an identical domain schema.
 
 ## Repository contents
 
-- [GbCL.md](GbCL.md) — normative method, record structure, commit format, workflow, and integrity rules.
-- [GbCL-External-Changes.md](GbCL-External-Changes.md) — conditional policies for safely handling changes outside the current activity.
+- [GbCL.md](GbCL.md) — working core protocol maintained by this source project.
+- [GbCL-External-Changes.md](GbCL-External-Changes.md) — working conditional external-change policies maintained by this source project.
+- [`starter-kit/`](starter-kit/) — stable, portable files to copy into an adopting repository; development changes in the root protocol files are promoted here deliberately.
 - [history-log.json](history-log.json) — append-only GbCL history for the development of this methodology.
 - [AGENTS.md](AGENTS.md) — project-local context for AI contributors maintaining this repository; it is not part of the GbCL protocol or an adoption template.
 - [LICENSE](LICENSE) — repository license.

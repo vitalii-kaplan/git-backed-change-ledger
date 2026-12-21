@@ -14,8 +14,9 @@ GbCL must remain complete and usable without this file. An adopting project may 
 
 ## Document roles
 
-- `GbCL.md` is the normative definition of the core protocol, including identifiers, ledger records, commit linkage, workflow, integrity, and scope.
-- `GbCL-External-Changes.md` is the normative conditional extension for handling changes that do not belong to the current activity.
+- Root `GbCL.md` is the working definition of the core protocol, including identifiers, ledger records, commit linkage, workflow, integrity, and scope.
+- Root `GbCL-External-Changes.md` is the working conditional extension for handling changes that do not belong to the current activity.
+- `starter-kit/` is the stable adoption snapshot. Its contents are the only files intended to be copied together into another repository.
 - `README.md` is the public, human-facing introduction for people evaluating or adopting GbCL.
 - `history-log.json` is the append-only development ledger for this repository. It records work on GbCL but does not define the protocol by itself.
 - `AGENTS.md` supplies repository-specific context, document navigation, and editing guidance for AI contributors.
@@ -24,6 +25,8 @@ GbCL must remain complete and usable without this file. An adopting project may 
 ## Authority and placement
 
 A requirement needed to implement or use GbCL must never exist only in `AGENTS.md`. Put normative requirements in `GbCL.md` or, when they concern external working-tree changes, in `GbCL-External-Changes.md`.
+
+The root protocol documents may contain work in progress. Promote a coherent, validated protocol state to the same-named files in `starter-kit/` deliberately; do not automatically mirror partial edits. Within an adopting repository, the copied starter-kit documents are that project's protocol reference.
 
 Use `README.md` to explain the protocol concisely to a human reader. Do not rely on README wording alone to establish a normative rule. Use `history-log.json` to record what happened in this project, not to replace the protocol documents.
 
@@ -34,6 +37,8 @@ If the documents disagree, first identify whether the disputed statement is norm
 - Preserve the distinction between normative rules, public explanation, examples, and project-local contributor guidance.
 - Keep terminology, field names, commit examples, and cross-references consistent across the repository.
 - When a protocol change alters the public explanation, update `README.md` in the same logical change.
+- Keep work-in-progress root protocol edits separate from the last stable starter-kit snapshot until promotion is intentional.
+- When promoting a stable version, synchronize both protocol documents into `starter-kit/`, preserve the starter-kit origin and license notices, and validate the complete adoption flow.
 - Do not make a protocol change only in `README.md` or `AGENTS.md`.
 - Do not silently change ledger schemas, identifiers, compatibility expectations, or the meaning of existing fields.
 - Preserve earlier `history-log.json` records. Record later corrections or refinements as new changes.
@@ -47,6 +52,7 @@ Choose checks appropriate to the files changed. For documentation and ledger cha
 - parse `history-log.json` with `jq`;
 - check that relative Markdown links resolve;
 - compare terminology, field names, and examples across affected documents;
+- when changing `starter-kit/`, parse its `history-log.json`, check all placeholders and initialization instructions, and compare the promoted protocol content with the intended root version;
 - run `git diff --check`;
 - inspect the working-tree and staged path scope;
 - confirm that normative changes are present in the protocol documents rather than only in `README.md` or `AGENTS.md`; and

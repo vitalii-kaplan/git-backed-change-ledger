@@ -152,7 +152,7 @@ An external-change capture record should not claim that the capturing agent crea
   "id": "2025-01-01-capture-pre-existing-project-changes",
   "change_uid": "1735689600",
   "date": "2025-01-01",
-  "actor": "Codex",
+  "actor": "AI assistant",
   "message": "Capture pre-existing project changes",
   "activity": "Captured changes that existed before the current activity.",
   "reviewed": [

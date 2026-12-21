@@ -1,0 +1,31 @@
+{
+  "template": {
+    "status": "UNINITIALIZED",
+    "instructions": "Read ADOPTION.md and initialize this ledger before the first GbCL commit.",
+    "remove_this_section_during_initialization": true,
+    "required_values": [
+      "project_id",
+      "project",
+      "purpose",
+      "gbcl.revision",
+      "gbcl.external_changes_policy"
+    ]
+  },
+  "schema_version": "1.2",
+  "project_id": "REPLACE_WITH_PROJECT_ROOT_DIRECTORY_NAME",
+  "project": "REPLACE_WITH_PROJECT_NAME",
+  "purpose": "REPLACE_WITH_LEDGER_PURPOSE",
+  "maintenance": {
+    "read_at_start_of_future_work": true,
+    "append_new_activity_records": true,
+    "preserve_prior_records": true,
+    "date_basis": "Project-local date unless an entry says otherwise",
+    "protocol": "GbCL.md"
+  },
+  "gbcl": {
+    "source": "https://github.com/vitalii-kaplan/git-backed-change-ledger",
+    "revision": "REPLACE_WITH_GBCL_RELEASE_TAG_OR_SOURCE_COMMIT",
+    "external_changes_policy": "REPOSITORY_LOCKDOWN"
+  },
+  "records": []
+}
