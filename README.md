@@ -33,11 +33,13 @@ The corresponding commit uses the same values:
 [example-project][1735689600] Update evidence checklist
 ```
 
-The ledger records the activity, reviewed material, changes, findings, validation, and limitations. The commit contains the ledger update together with the files described by that record.
+The ledger records the activity, reviewed material, changes, findings, validation, and limitations. The commit contains the ledger update together with the files described by that record. Provisional edits may remain uncommitted while an identified logical activity is being developed and reviewed. The durable GbCL checkpoint is created only when the activity is stable and an applicable user or project policy authorizes the commit.
 
 ## Core principles
 
 - **One logical change, one record, one commit.** Related source and generated files belong together.
+- **Work before checkpoints.** Intermediate edits may remain identified work in progress until a stable checkpoint is ready.
+- **Commit authority remains external.** GbCL structures an authorized commit but does not independently authorize one.
 - **Stable linkage.** The project ID, change UID, and message connect the ledger record and commit.
 - **Append-only history.** Later corrections receive new records; earlier records are preserved.
 - **Evidence-based reporting.** Record only reviews and validation that actually occurred.
@@ -48,15 +50,16 @@ The ledger records the activity, reviewed material, changes, findings, validatio
 ## Basic workflow
 
 1. Read the project guidance and existing `history-log.json`.
-2. Inspect Git status and identify unrelated or pre-existing changes.
-3. Generate an unused POSIX-seconds change UID and choose the shared message.
-4. Make one scoped logical change and perform appropriate validation.
-5. Append its detailed record to `history-log.json`.
-6. Validate the ledger and inspect the working-tree and staged diffs.
-7. Commit the related files with `[PROJECT_ID][CHANGE_UID] MESSAGE`.
-8. Verify the resulting commit and report its hash.
+2. Inspect Git status, identify existing changes, and define the activity's scope.
+3. Make and review the scoped edits, then perform appropriate validation.
+4. Obtain any commit authorization required by the user or project policy.
+5. Generate an unused POSIX-seconds change UID and choose the final shared message.
+6. Append the detailed completed record to `history-log.json`.
+7. Validate the ledger and inspect the working-tree and staged diffs.
+8. Commit the related files with `[PROJECT_ID][CHANGE_UID] MESSAGE`.
+9. Verify the resulting commit and report its hash.
 
-See [GbCL.md](GbCL.md) for the complete method. If unrelated changes are present, follow [GbCL-External-Changes.md](GbCL-External-Changes.md) before editing or committing.
+If commit authorization is not available, leave the edits uncommitted and report them as work in progress without finalizing a ledger record. See [GbCL.md](GbCL.md) for the complete method. If external or unresolved changes are present, follow [GbCL-External-Changes.md](GbCL-External-Changes.md) before editing or committing.
 
 ## Adopting GbCL in a project
 

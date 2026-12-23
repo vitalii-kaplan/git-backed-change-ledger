@@ -2,34 +2,35 @@
 
 ## Purpose
 
-This playbook defines how Git-backed Change Ledger (GbCL) work proceeds when a repository already contains changes that do not belong to the current activity. It supplements [`GbCL.md`](GbCL.md) and should be loaded into the working context only when external changes are detected.
+Use this playbook when a repository has external or unresolved changes. It supplements [`GbCL.md`](GbCL.md).
 
-The policy aims to preserve existing work, prevent accidental mixed commits and allow each project to choose an appropriate level of automation.
+The rules protect existing work, prevent mixed commits and define how much automation a project allows.
 
-## When to load this playbook
+## When to use it
 
-Inspect the repository state at two checkpoints:
+Inspect Git state:
 
-1. before making any file change; and
+1. before starting or resuming an activity; and
 2. immediately before staging or committing.
 
-Load and apply this playbook if either checkpoint detects staged, unstaged, untracked, conflicted or newly appearing changes that are not already identified as part of the current GbCL activity.
+At the first check, identify any existing work from the same activity. Use this playbook if either check finds external or unresolved staged, unstaged, untracked, conflicted or newly appearing changes.
 
-If the second checkpoint reveals a change that was absent from the first checkpoint, treat it as concurrent external work. Re-evaluate the policy before proceeding; do not assume that the newly changed file belongs to the current activity.
+If a change appears after the first check and was not deliberately made for the current activity, treat it as concurrent external work. Reapply the policy. Do not claim it as current work.
 
 ## Definitions
 
-- **Current activity changes** are file changes deliberately produced for the active GbCL record.
-- **External changes** are changes that existed before the activity or appeared independently while it was in progress.
-- **Target files** are files that the current activity needs to read-modify-write, stage or commit. `history-log.json` is always a target file for a file-changing GbCL activity.
-- **Disjoint changes** affect files outside the current activity's target set.
-- **Overlapping changes** affect a target file, even if the visible edits appear to be on different lines.
-- **Project scope** is the project root directory identified by `project_id`.
-- **Repository scope** is the complete Git worktree, which may contain several projects.
+- **Current activity work in progress:** deliberate, identified work for the active activity. It may come from this session or a resumed session. It is not external only because it is uncommitted.
+- **External changes:** work known to pre-date the activity or to have been made independently.
+- **Unresolved changes:** work whose owner, purpose or relationship to the activity is unknown. Do not treat it as current work without evidence.
+- **Target files:** files the activity must modify, stage or commit. `history-log.json` is always a target for a file-changing activity.
+- **Disjoint changes:** changes outside the target files.
+- **Overlapping changes:** changes in a target file, even on different lines.
+- **Project scope:** the project root named by `project_id`.
+- **Repository scope:** the complete Git worktree, which may contain several projects.
 
 ## Configuration
 
-Each project may select one policy in the top-level `gbcl` object of its `history-log.json`:
+Set one policy in the top-level `gbcl` object:
 
 ```json
 "gbcl": {
@@ -37,115 +38,123 @@ Each project may select one policy in the top-level `gbcl` object of its `histor
 }
 ```
 
-If the setting is absent, invalid or unreadable, apply `REPOSITORY_LOCKDOWN`.
+If the setting is missing, invalid or unreadable, use `REPOSITORY_LOCKDOWN`.
 
-`REPOSITORY_CAPTURE` cannot be authorized by a project-level setting. It requires an explicit repository-wide policy because it can affect other projects.
+A project setting cannot authorize `REPOSITORY_CAPTURE`. That policy needs explicit repository-wide authorization.
 
-## Policy levels
+## Policies
 
-The levels progress from least autonomous to most autonomous.
+The policies go from least to most autonomous.
 
 ### `REPOSITORY_LOCKDOWN`
 
-Stop before changing files if any external change exists anywhere in the repository. Report the affected paths and repository states. Do not edit, stage, unstage, stash, reset, clean or commit anything.
+Continue the same activity if the only existing changes are its identified work in progress.
 
-Use this as the safe fallback when a project has not selected another policy.
+Stop before writing if any external or unresolved change exists anywhere in the repository. Report its path and Git state. Do not edit, stage, unstage, stash, reset, clean or commit. Do not start or mix another activity.
+
+Use this policy when no valid policy is configured.
 
 ### `PROJECT_LOCKDOWN`
 
-External changes outside the current project may remain untouched. Stop before changing files if any external change exists inside the current project.
+Continue the same activity if the only in-project changes are its identified work in progress.
 
-Report out-of-project changes as informational context. Never include them in the project's commit or ledger.
+External or unresolved changes outside the project may remain untouched. Report them as information. Stop before writing if any external or unresolved change exists inside the project. Never include out-of-project work in the project's ledger or commit.
 
 ### `TARGET_LOCKDOWN`
 
-Proceed when external changes are disjoint from the current target files, whether they are inside or outside the project. Leave those changes untouched and stage only explicit current-activity paths.
+Continue if external and unresolved changes are disjoint from all target files. Leave them untouched and stage only explicit current-activity paths. A target already changed only by the same activity does not cause a stop.
 
 Stop if:
 
-- a target file is already changed;
-- `history-log.json` is already changed;
-- an external staged entry overlaps a target path; or
-- the separation between external and current changes is uncertain.
+- a target contains external or unresolved changes;
+- `history-log.json` contains external or unresolved changes;
+- an external staged entry overlaps a target; or
+- ownership or separation is uncertain.
 
-Disjoint staged changes must not enter the current commit. Use an explicit-path commit or another verified isolation mechanism, then confirm the actual committed path list.
+Do not include disjoint staged work. Use an explicit-path commit or another verified isolation method. Check the actual committed paths afterward.
 
 ### `HUNK_ISOLATION`
 
-Proceed in an already modified target file only when the external and current edits can be separated into unambiguous hunks. Stage and inspect the current activity's hunks individually.
+Continue identified work from the same activity normally.
 
-Stop if a hunk contains mixed ownership, if one edit depends on the other, or if the resulting staged file would not be internally valid. Do not use hunk isolation for a pre-modified `history-log.json`; ledger ownership must be resolved or captured explicitly.
+If a target also has external edits, continue only when current and external edits form clear, independent hunks. Stage and inspect the current hunks one by one.
 
-The final report must identify that hunk isolation was used and that external edits remain uncommitted.
+Stop if ownership is unresolved, a hunk mixes owners, one edit depends on another, or the staged file would be invalid. Do not isolate hunks in a pre-modified `history-log.json`; resolve or explicitly capture ledger ownership first.
+
+Report that hunk isolation was used and that external edits remain uncommitted.
 
 ### `PROJECT_CAPTURE`
 
-Before starting the requested activity, capture all eligible pre-existing changes inside the current project in a separate GbCL commit. Leave changes outside the project untouched. After verifying the capture commit, begin the requested activity with a new UID and record.
+Before the requested activity, capture eligible pre-existing external changes inside the project in a separate GbCL commit. Do not capture current-activity work as pre-existing work. Resolve unresolved changes first. Leave out-of-project changes untouched.
 
 The capture commit must:
 
-- use the message `Capture pre-existing project changes`;
-- contain its own GbCL record and UID;
-- list the captured paths and their Git states;
-- state that the changes pre-dated the activity;
-- avoid attributing their authorship or correctness to the capturing agent; and
-- record the limits of review and validation.
+- use `Capture pre-existing project changes`;
+- have its own UID and GbCL record;
+- list captured paths and Git states;
+- say that the work pre-dated the activity;
+- avoid claims about authorship or correctness; and
+- state review and validation limits.
 
-If a pre-existing `history-log.json` is valid and appendable, its existing changes and the new capture record may be committed together with explicit provenance limitations. If it is invalid, conflicted or cannot be interpreted safely, stop.
+If the existing `history-log.json` is valid and appendable, commit its existing edits with the capture record and state the provenance limits. Stop if it is invalid, conflicted or unsafe to interpret.
+
+After verifying the capture commit, start the requested activity with a new UID and record.
 
 ### `REPOSITORY_CAPTURE`
 
-Capture eligible pre-existing changes across the repository before starting the requested activity. This policy is valid only when a repository-wide configuration explicitly authorizes it.
+Use this only with explicit repository-wide authorization.
 
-Group captured changes into separate project-specific commits wherever project boundaries can be determined. Each project's ledger describes only that project's capture. Do not use the current project's ledger to describe files belonging to another project.
+Before the requested activity, capture eligible pre-existing external changes across the repository. Do not capture current-activity work. Resolve unresolved changes first.
 
-Stop when a changed path cannot be assigned safely, a required project ledger is unavailable or the repository-wide capture procedure is undefined. Never approximate repository capture with a blind `git add -A`.
+Create separate project commits where project boundaries are clear. Each ledger describes only its own project. Never use one project's ledger for another project's files.
 
-## Universal stop conditions
+Stop if a path cannot be assigned safely, a required ledger is missing, or the repository-wide procedure is undefined. Never use blind `git add -A` as repository capture.
 
-The configured policy does not override repository-integrity or security safeguards. Stop and report before writing or committing if any of the following applies:
+## Always stop for these conditions
 
-- unresolved merge conflicts or unmerged index entries;
+No policy overrides these conditions. Stop before writing or committing if:
+
+- the index has unresolved conflicts or unmerged entries;
 - a merge, rebase, cherry-pick or revert is in progress;
-- suspected credentials, access tokens, private keys or other secrets appear in candidate files;
-- a file changes while it is being reviewed, validated or staged;
-- the project or repository boundary cannot be determined;
-- a symlink, submodule or generated artifact has an unexplained state change;
-- the ledger is invalid, conflicted or cannot be updated without ambiguous ownership; or
-- the selected policy would require authority outside the current project that has not been granted.
+- candidate files may contain credentials, tokens, private keys or other secrets;
+- a file changes while it is reviewed, validated or staged;
+- the project or repository boundary is unknown;
+- a symlink, submodule or generated file changes without explanation;
+- the ledger is invalid, conflicted or has ambiguous ownership; or
+- the policy needs authority outside the project and that authority is missing.
 
-These conditions also apply to `PROJECT_CAPTURE` and `REPOSITORY_CAPTURE`.
+These stops also apply to both capture policies. Do not reclassify a stop condition as ordinary work in progress.
 
-## Operational procedure
+## Procedure
 
-When external changes are detected:
+When you find external or unresolved changes:
 
-1. Stop the normal GbCL workflow before editing or staging further.
+1. Pause the normal GbCL workflow.
 2. Identify the Git root, project root and configured policy.
-3. Capture the status at path and staging-state level without modifying it.
-4. Classify each change as inside or outside the project, disjoint or overlapping, and staged, unstaged, untracked or conflicted.
+3. Record each path and its staging state without changing it.
+4. Classify each change as current, external or unresolved; inside or outside the project; disjoint or overlapping; and staged, unstaged, untracked or conflicted.
 5. Check the universal stop conditions.
 6. Apply the configured policy exactly.
-7. Recheck status immediately before staging or committing.
-8. Stage explicit paths or hunks only; do not use broad staging commands in a dirty repository.
-9. Inspect the staged diff and path list before the commit.
-10. After committing, inspect the commit's actual path list and report all external changes that remain.
+7. Recheck status before staging or committing.
+8. Stage explicit paths or hunks. Do not use broad staging in a dirty repository.
+9. Inspect the staged diff and path list.
+10. After committing, inspect the actual committed paths and report remaining external or unresolved work.
 
-Do not automatically stash, reset, restore, clean, delete or overwrite external changes. These operations alter worktree or index state and require separate authorization when they are not an explicit part of the selected policy.
+Do not automatically stash, reset, restore, clean, delete or overwrite external or unresolved work. These actions need separate authority unless the selected policy explicitly includes them.
 
-## Reporting severity
+## Reporting
 
-Report the outcome independently of the policy name:
+Report the outcome separately from the policy:
 
-- `INFO` — external changes were detected, remained disjoint and were safely excluded.
-- `WARNING` — hunk isolation or an authorized capture policy was used; explain what remains and the provenance limits.
-- `ERROR` — work stopped because the configured policy or a universal condition prohibited safe continuation.
+- `INFO`: external or unresolved changes stayed disjoint and were excluded.
+- `WARNING`: hunk isolation or authorized capture was used. State what remains and its provenance limits.
+- `ERROR`: a policy or universal condition stopped the work.
 
-Reporting severity describes what occurred; it does not select the behaviour.
+The severity reports what happened. It does not choose the policy.
 
 ## Capture-record example
 
-An external-change capture record should not claim that the capturing agent created or substantively approved the captured work:
+Do not claim that the capturing agent created or approved captured work:
 
 ```json
 {
@@ -170,4 +179,4 @@ An external-change capture record should not claim that the capturing agent crea
 }
 ```
 
-After a capture commit, the requested activity always receives a different UID, message, ledger record and commit.
+The requested activity always gets a different UID, message, record and commit.

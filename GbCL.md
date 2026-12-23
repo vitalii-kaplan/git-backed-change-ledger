@@ -2,54 +2,53 @@
 
 ## Purpose
 
-Git-backed Change Ledger (GbCL) is a change-management method that connects a human- and AI-readable project ledger with the exact file changes stored in Git.
+Git-backed Change Ledger (GbCL) links a structured project ledger to the exact file changes stored in Git.
 
-The ledger explains the purpose, context, scope, review, validation, findings and limitations of a completed change. The associated Git commit is the authoritative representation of the files changed by that activity. A shared change UID and message connect the two without storing a commit hash in the ledger.
+The ledger explains a completed checkpoint: its purpose, scope, review, validation, findings and limits. The Git commit is the authoritative file change. A shared project ID, change UID and message link them without storing the commit hash in the ledger.
 
-GbCL is intended for projects where a conventional Git history alone is too terse, while a narrative activity log alone cannot show the exact underlying file changes.
+Use GbCL when Git history alone is too brief and a narrative log alone cannot show the exact changes.
 
 ## Core model
 
-Each completed logical change has two linked representations:
+GbCL has two states:
 
-1. A structured record in `history-log.json` describing the work for people and automated agents.
-2. A Git commit containing the files changed by that work, including the updated ledger.
+- **Work in progress:** identified, uncommitted changes for one active activity.
+- **Completed checkpoint:** one ledger record and one Git commit for a finished, authorized logical change.
 
-The record and commit share:
+Intermediate edits do not need completed ledger records. The durable link is created only at the checkpoint.
 
-- a stable project ID;
-- a change UID; and
-- the same short message.
+Each completed checkpoint has:
 
-The change UID, rather than the Git commit hash, is the durable join key. Commit hashes are not stored in the same ledger record because the hash does not exist until the commit is created, adding it would change the commit, and hashes may change after a rebase or cherry-pick.
+1. a record in `history-log.json`; and
+2. a commit that includes the changed files and the ledger update.
 
-## Identifiers and message format
+The record and commit share the project ID, change UID and short message. The UID is the durable join key. Do not store the commit hash in the same record: it does not exist before the commit, adding it would change the commit, and rebases or cherry-picks may change it.
+
+## Identifiers and message
 
 ### Project ID
 
-Use the project root directory name as the project ID. This makes commits from different projects distinguishable in a shared repository.
-
-Historical records and commits retain the project ID used when they were created. Renaming a project directory does not justify rewriting existing history.
+Use the project root directory name. Keep the original ID in old records and commits if the directory is later renamed.
 
 ### Change UID
 
-Generate the change UID from the current POSIX time in whole seconds and store it as a JSON string:
+During checkpoint preparation, generate the UID from the current POSIX time in whole seconds. Store it as a JSON string:
 
 ```json
 "change_uid": "1735689600"
 ```
 
-Generate one UID for each completed logical change and never reuse it. If another change has already received the same value, wait for the next second and generate a new UID.
+Generate it only after the scope and outcome are stable. Use one UID per completed checkpoint and never reuse it. If the value already exists, wait for the next second.
 
 ### Message
 
-Use a short imperative message that describes the outcome of the change. The message must be identical, including capitalization and punctuation, in the ledger record and commit subject.
+During checkpoint preparation, choose a short imperative message that describes the outcome. Use exactly the same capitalization and punctuation in the ledger and commit subject.
 
-Keep the message concise enough for a readable one-line Git history. Put detailed reasoning in the ledger rather than expanding the commit subject.
+Keep details in the ledger, not in the subject.
 
 ### Commit subject
 
-Use this exact structure:
+Use:
 
 ```text
 [PROJECT_ID][CHANGE_UID] MESSAGE
@@ -63,7 +62,7 @@ Example:
 
 ## Ledger record
 
-GbCL extends an append-only `history-log.json`; it does not replace the project's existing descriptive fields. A typical record is:
+GbCL extends the project's append-only `history-log.json`. It does not replace existing descriptive fields. A typical record is:
 
 ```json
 {
@@ -91,19 +90,19 @@ GbCL extends an append-only `history-log.json`; it does not replace the project'
 }
 ```
 
-Projects may retain additional fields or omit inapplicable optional fields. The following rules apply:
+Projects may add fields or omit optional fields that do not apply. Follow these rules:
 
-- `id` remains a readable semantic identifier if the project already uses one.
-- `change_uid` is the exact POSIX-seconds UID used in the commit subject.
-- `message` is the exact short message used in the commit subject.
-- `activity` explains the overall purpose and outcome.
-- `reviewed` lists only material actually reviewed; it must not imply human approval unless that approval occurred.
-- `changes` describes the material changes rather than merely listing filenames.
-- `key_findings` separates durable findings from actions taken.
-- `validation` records checks actually completed, not intended checks.
-- `limitations` preserves unresolved issues, assumptions and scope boundaries.
+- `id`: keep the project's readable semantic ID, if it uses one.
+- `change_uid`: use the exact UID from the commit subject.
+- `message`: use the exact message from the commit subject.
+- `activity`: state the purpose and outcome.
+- `reviewed`: list only what was reviewed. Do not imply human approval unless it occurred.
+- `changes`: describe material changes, not only filenames.
+- `key_findings`: record durable findings separately from actions.
+- `validation`: list only completed checks and their results.
+- `limitations`: record unresolved issues, assumptions and scope limits.
 
-The top level of the ledger should declare the stable project ID and its schema version where practical:
+Where practical, declare the schema version and stable project ID at the top level:
 
 ```json
 {
@@ -113,30 +112,38 @@ The top level of the ledger should declare the stable project ID and its schema 
 }
 ```
 
-## Change workflow
+## Workflow
 
-For each completed logical change:
+GbCL does not authorize commits. Authority must come from the user, repository policy, automation policy or another applicable source.
 
-1. Read the project guidance and existing ledger before editing.
-2. Inspect `git status` and identify pre-existing or unrelated changes.
-3. Generate one unused POSIX-seconds change UID.
-4. Select the short message that will be shared by the record and commit.
-5. Make the scoped file changes.
-6. Perform validation appropriate to the affected files.
-7. Append one ledger record containing the UID, message, detailed changes and validation results.
-8. Validate the ledger syntax and inspect the working-tree diff.
-9. Stage only the related paths, including `history-log.json`; do not use broad staging when unrelated changes may exist.
-10. Inspect the staged diff and confirm that it represents one logical change in one project.
-11. Create the commit using the GbCL subject format.
-12. Verify the resulting commit and report its hash as the current Git location of the change.
+For a file-changing activity:
 
-The ledger update and all files it describes belong in the same commit. Editable sources and their regenerated outputs should also be committed together when they form one completed change.
+1. Read the project guidance and ledger.
+2. Inspect Git state. Identify current work, external work and unresolved work.
+3. Define one activity and its initial target paths.
+4. Make and review provisional edits for that activity.
+5. Run validation appropriate to the intended outcome.
+6. Obtain any required commit authorization.
+7. Generate an unused UID and choose the final message.
+8. Append one truthful record. Include the activity, reviewed material, changes, findings, completed validation and limits.
+9. Parse the ledger. Inspect the full working-tree diff.
+10. Recheck Git state for concurrent, external or unresolved changes.
+11. Stage only related paths, including `history-log.json`.
+12. Inspect the staged diff and path list. Confirm one logical change in one project.
+13. Commit with `[PROJECT_ID][CHANGE_UID] MESSAGE`.
+14. Verify the commit. Report its hash, subject and actual paths.
 
-## External changes
+If authorization is required but missing, stop after Step 5. Leave the edits uncommitted, report them as work in progress, and do not generate the final UID, append the completed record, stage or commit.
 
-Inspect Git status before editing and again immediately before staging or committing. If either checkpoint finds changes that do not belong to the current activity, load and follow [`GbCL-External-Changes.md`](GbCL-External-Changes.md) before proceeding.
+Commit the ledger update and every file it describes together. Commit editable sources with regenerated outputs when they form one completed change.
 
-Each project may configure one uppercase external-change policy in its ledger:
+## External and unresolved changes
+
+Inspect Git state before starting or resuming an activity and again before staging or committing.
+
+Identified work from the same activity may remain uncommitted. It is not external work. If you find external or unresolved changes, follow [`GbCL-External-Changes.md`](GbCL-External-Changes.md).
+
+A project may set one policy in its ledger:
 
 ```json
 "gbcl": {
@@ -144,59 +151,63 @@ Each project may configure one uppercase external-change policy in its ledger:
 }
 ```
 
-The available project policies are `REPOSITORY_LOCKDOWN`, `PROJECT_LOCKDOWN`, `TARGET_LOCKDOWN`, `HUNK_ISOLATION` and `PROJECT_CAPTURE`. `REPOSITORY_CAPTURE` requires separate repository-wide authorization and cannot be enabled by one project's configuration.
+Project policies are `REPOSITORY_LOCKDOWN`, `PROJECT_LOCKDOWN`, `TARGET_LOCKDOWN`, `HUNK_ISOLATION` and `PROJECT_CAPTURE`. `REPOSITORY_CAPTURE` needs separate repository-wide authorization.
 
-If the project policy is absent, invalid or unreadable, use `REPOSITORY_LOCKDOWN`. The external-change playbook defines the behaviour of every level, universal stop conditions, capture provenance and reporting severity.
+If the setting is missing, invalid or unreadable, use `REPOSITORY_LOCKDOWN`. The external-change document defines all policy behavior, stop conditions, capture rules and reporting levels.
 
 ## Scope and atomicity
 
-A GbCL commit should represent one stable, reviewable checkpoint, not every intermediate edit. Several drafting iterations may be combined when they lead to one completed outcome. A later correction receives a new UID, ledger record and commit.
+Commit stable, reviewable and authorized checkpoints, not every edit. Several drafts may form one checkpoint. A long activity may use intermediate checkpoints when each boundary is coherent and separately authorized. Each checkpoint gets its own UID, record and commit.
 
-In a repository containing several projects:
+Do not mix a separate activity into pending work. Identify its boundary and apply the project and external-change policies. When resuming a dirty repository, first re-establish the owner, purpose and activity relationship of existing changes.
 
-- keep a commit within one project whenever practical;
-- split unrelated project changes into separate records and commits;
-- exclude unrelated or pre-existing user changes; and
-- stage explicit paths rather than the entire repository.
+Abandoned or uncommitted work is outside committed GbCL history unless an authorized durable checkpoint records it.
 
-A read-only investigation does not require a commit unless it produces a durable project record. If a material finding is appended to the ledger without changing another file, the ledger-only change is itself committed under GbCL.
+In a multi-project repository:
+
+- keep each commit within one project where practical;
+- split unrelated project work into separate records and commits;
+- exclude unrelated or pre-existing work; and
+- stage explicit paths, not the whole repository.
+
+A read-only investigation needs no commit unless it creates a durable project record. If only the ledger changes, commit that ledger-only checkpoint under GbCL.
 
 ## Review, privacy and publication
 
-The ledger may contain more detail than the commit subject, but it must still avoid unnecessary secrets and sensitive identifiers. Commit subjects are repository-wide metadata and should never include passwords, access tokens, full financial account numbers, passport numbers or similarly sensitive details.
+Do not put secrets or unnecessary sensitive identifiers in the ledger or subject. Never include passwords, tokens, private keys, full financial account numbers, passport numbers or similar data in commit subjects.
 
-`reviewed` and `validation` provide evidence of what was examined and checked. They do not claim human acceptance, external submission or publication unless those events are explicitly confirmed.
+`reviewed` and `validation` show what was examined and checked. They do not prove human acceptance, submission or publication unless those events are confirmed.
 
-A GbCL commit is local repository history. Pushing, publishing, submitting documents or sending correspondence are separate actions and require their own authorization and evidence.
+A commit changes local history only. Pushing, publishing, submitting or sending needs separate authorization and evidence.
 
-## Finding linked changes
+## Find linked changes
 
-Find a change by UID:
+Find a UID:
 
 ```bash
 git log --all --grep='1735689600'
 ```
 
-Find changes for a project:
+Find a project:
 
 ```bash
 git log --all --grep='\[example-project\]'
 ```
 
-Find a change by words from its shared message:
+Find words from the message:
 
 ```bash
 git log --all --grep='Update evidence checklist'
 ```
 
-After locating the commit, use `git show COMMIT` to inspect the authoritative file-level change and the matching ledger update.
+Then use `git show COMMIT` to inspect the authoritative change and matching ledger update.
 
 ## History integrity
 
-Apply GbCL prospectively. Do not rewrite earlier commits merely to add UIDs or convert old ledger records. Older changes may remain unlinked unless a separate, clearly described migration is justified.
+Apply GbCL prospectively. Do not rewrite old commits only to add UIDs or convert old records. Old changes may remain unlinked unless a separate migration is justified.
 
-The same UID may point to a different commit hash after a legitimate rebase or cherry-pick because the UID and message remain part of the commit subject. If several branches contain the same UID, branch context determines which commit is relevant.
+After a legitimate rebase or cherry-pick, the same UID may point to a different hash. If several branches contain the UID, use branch context.
 
 ## Variants
 
-GbCL names the Git-backed implementation of the broader linked-ledger pattern. The same model can be adapted to another version-control system or to a database-backed change store by retaining the essential properties: a structured explanatory ledger, an authoritative representation of the underlying change, and a shared stable UID and message linking them.
+GbCL is the Git implementation of the linked-ledger pattern. Another version-control system or database may use the same pattern if it keeps a structured ledger, an authoritative change representation, and a shared stable UID and message.

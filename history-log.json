@@ -131,6 +131,53 @@
         "No release tag or remote publication was created in this activity.",
         "The starter-kit initialization procedure is documented and structurally validated but was not executed in a separate test repository."
       ]
+    },
+    {
+      "id": "2026-12-23-add-work-in-progress-checkpoint-rules",
+      "change_uid": "1798040967",
+      "date": "2026-12-23",
+      "actor": "Vitalii Kaplan and Codex",
+      "message": "Add work-in-progress checkpoint rules",
+      "activity": "Added a GbCL work-in-progress state and an authorized commit-checkpoint workflow, reconciled external-change handling, promoted the revision to the starter kit, and made the AI-first protocol instructions shorter and more direct.",
+      "reviewed": [
+        "The work-in-progress and commit-checkpoints proposal in change-proposals/",
+        "The root GbCL.md and GbCL-External-Changes.md normative documents",
+        "README.md public explanation and basic workflow",
+        "The complete starter-kit protocol, adoption instructions, and ledger template",
+        "AGENTS.md document roles, promotion rules, validation requirements, and treatment of explicitly included current changes",
+        "Vitalii Kaplan's instructions to include the existing proposal in this activity and simplify the AI-first documents without changing their meaning"
+      ],
+      "changes": [
+        "Defined identified work in progress as a valid temporary state and completed GbCL checkpoints as authorized ledger-and-commit pairs.",
+        "Moved final UID and message selection after editing, review, validation, and any required commit authorization.",
+        "Defined current-activity, external, and unresolved changes and updated every external-change policy to handle resumed work without weakening universal stop conditions.",
+        "Updated README.md to explain the checkpoint model and revised workflow.",
+        "Promoted the coherent root protocol revision to the starter-kit protocol files while preserving their origin and license notices.",
+        "Updated starter-kit/ADOPTION.md to preserve atomic initialization while adding work-in-progress, validation, and commit-authorization gates.",
+        "Rewrote the AI-first core protocol, external-change playbook, and adoption instructions with shorter sentences and direct commands while retaining their rules, examples, policy levels, and safeguards.",
+        "Added the originating proposal as design provenance and marked it as adopted by this protocol revision."
+      ],
+      "key_findings": [
+        "A dirty working tree is not itself a GbCL violation when its changes are identified work from one active activity.",
+        "GbCL structures durable checkpoints but does not grant authority to commit.",
+        "External-change policies must distinguish resumed current work from external or unresolved work.",
+        "AI-first protocol documents are clearer when normative behavior is expressed as short commands, explicit classifications, and direct stop conditions."
+      ],
+      "validation": [
+        "Parsed the root and starter-kit history-log.json files with jq.",
+        "Checked all relative Markdown links in the repository and confirmed they resolve.",
+        "Compared both starter-kit protocol files with their root sources and confirmed that only the required origin and license sections differ.",
+        "Confirmed that all six external-change policy levels and the universal safeguards remain in the simplified documents.",
+        "Ran git diff --check before and after ledger finalization.",
+        "Confirmed that all earlier ledger records remain unchanged.",
+        "Inspected the staged diff and path list and confirmed that they contain one protocol revision in this project.",
+        "Confirmed that the ledger change UID and message match the commit subject."
+      ],
+      "limitations": [
+        "The starter-kit adoption flow was reviewed and structurally validated but was not executed in a separate test repository.",
+        "This revision does not add a machine-readable commit-authorization setting or a provisional work-in-progress UID.",
+        "No downstream project synchronization, release tag, push, or publication was performed."
+      ]
     }
   ]
 }
