@@ -9,7 +9,7 @@ Git-backed Change Ledger (GbCL) was created by Vitalii Kaplan.
 - Canonical source: https://github.com/vitalii-kaplan/git-backed-change-ledger
 - License: MIT; see `GbCL-LICENSE`
 
-Keep the source URL and license in redistributed copies. During initialization, record the exact release tag or source commit.
+Keep the source URL and license in redistributed copies. During initialization, record both the protocol version and the exact release tag or source commit.
 
 ## Starter-kit files
 
@@ -43,7 +43,7 @@ The copied files remain current-activity work in progress until adoption is comm
 
 Adopt GbCL prospectively. Do not rewrite old commits or create records for work completed before adoption.
 
-### 3. Replace placeholders
+### 3. Set project values and confirm the protocol version
 
 In `history-log.json`, replace every value that starts with `REPLACE_WITH_`:
 
@@ -53,6 +53,8 @@ In `history-log.json`, replace every value that starts with `REPLACE_WITH_`:
 - set `gbcl.revision` to the GbCL release tag or source commit.
 
 If the exact revision is unknown, say so in the first record. Do not invent one.
+
+Confirm that `gbcl.protocol_version` matches the version below the title in `GbCL.md`. Stop and resolve the mismatch if it does not. Protocol version, ledger `schema_version`, and source `revision` are separate values.
 
 ### 4. Confirm the external-change policy
 
@@ -71,7 +73,7 @@ This is not a history rewrite because no project record exists yet. The initiali
 Before finalizing the first record:
 
 1. Confirm that the checkpoint contains only the five starter-kit files, unless the user explicitly added related project guidance.
-2. Confirm that no `REPLACE_WITH_` value remains and the top-level `template` object is gone.
+2. Confirm that no `REPLACE_WITH_` value remains, the top-level `template` object is gone, and `gbcl.protocol_version` matches `GbCL.md`.
 3. Check that relative links between the Markdown files resolve.
 4. Inspect the full working-tree diff and run a whitespace-error check.
 5. Run any additional validation required by the project.
@@ -98,7 +100,7 @@ Record:
 - the starter files and project guidance actually reviewed;
 - ledger creation and initialization;
 - the selected external-change policy;
-- the GbCL source and revision;
+- the GbCL protocol version, source and revision;
 - prospective adoption;
 - completed validation; and
 - unresolved provenance, compatibility or working-tree limits.

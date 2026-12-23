@@ -1,5 +1,7 @@
 # Git-backed Change Ledger (GbCL)
 
+**Protocol version:** 1.1
+
 ## Purpose
 
 Git-backed Change Ledger (GbCL) links a structured project ledger to the exact file changes stored in Git.
@@ -23,6 +25,23 @@ Each completed checkpoint has:
 2. a commit that includes the changed files and the ledger update.
 
 The record and commit share the project ID, change UID and short message. The UID is the durable join key. Do not store the commit hash in the same record: it does not exist before the commit, adding it would change the commit, and rebases or cherry-picks may change it.
+
+## Protocol versioning
+
+The protocol version applies to the core rules in this file, `GbCL-External-Changes.md`, and the adoption requirements distributed with them.
+
+Use `MAJOR.MINOR`:
+
+- Increase `MAJOR` for an incompatible change to required records, linkage, workflow or policies.
+- Increase `MINOR` for a backward-compatible rule, capability or clarification.
+- Do not change the version for wording, formatting or typo fixes that do not change behavior.
+
+The version shown below the title is authoritative. Keep it separate from:
+
+- ledger `schema_version`, which identifies the ledger structure; and
+- `gbcl.revision`, which identifies the exact source tag or commit.
+
+When promoting a root protocol revision to `starter-kit/`, copy the same protocol version and record it in the starter ledger template.
 
 ## Identifiers and message
 
@@ -106,7 +125,7 @@ Where practical, declare the schema version and stable project ID at the top lev
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "project_id": "example-project",
   "records": []
 }
@@ -147,6 +166,7 @@ A project may set one policy in its ledger:
 
 ```json
 "gbcl": {
+  "protocol_version": "1.1",
   "external_changes_policy": "TARGET_LOCKDOWN"
 }
 ```

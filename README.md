@@ -35,6 +35,8 @@ The corresponding commit uses the same values:
 
 The ledger records the activity, reviewed material, changes, findings, validation, and limitations. The commit contains the ledger update together with the files described by that record. Provisional edits may remain uncommitted while an identified logical activity is being developed and reviewed. The durable GbCL checkpoint is created only when the activity is stable and an applicable user or project policy authorizes the commit.
 
+GbCL uses a `MAJOR.MINOR` protocol version. This is separate from the ledger schema version and the exact source tag or commit used by an adopting project.
+
 ## Core principles
 
 - **One logical change, one record, one commit.** Related source and generated files belong together.
@@ -67,7 +69,7 @@ Copy the contents of [`starter-kit/`](starter-kit/) into the root of the Git rep
 
 > Initialize GbCL for this repository. Read and follow `ADOPTION.md`. Inspect the existing Git state before changing files, do not include unrelated work, initialize `history-log.json`, and create the first GbCL commit.
 
-[`starter-kit/ADOPTION.md`](starter-kit/ADOPTION.md) contains application-neutral instructions for both the user and the initializing AI agent. The copied `history-log.json` is valid JSON with an initialization-only `template` section; initialization replaces its placeholders, removes that section, and adds the first project record.
+[`starter-kit/ADOPTION.md`](starter-kit/ADOPTION.md) contains application-neutral instructions for both the user and the initializing AI agent. The copied `history-log.json` is valid JSON with an initialization-only `template` section; initialization replaces its placeholders, confirms the protocol version, removes that section, and adds the first project record.
 
 Apply GbCL prospectively. Do not rewrite old commits merely to retrofit UIDs. Project-specific AI guidance may be created for the adopting project, but this source repository's `AGENTS.md` is not part of GbCL and must not be copied as an adoption requirement.
 
@@ -84,7 +86,7 @@ Projects can retain their own descriptive ledger fields. GbCL defines the linkag
 
 ## Project status
 
-GbCL is being developed as a practical protocol and reusable template. The methodology is usable now, but its schema and supporting guidance may evolve through new append-only changes. Projects adopting it should record the version and local policy they rely on.
+The current protocol version is **1.1**. GbCL remains under active development, and its protocol, ledger schema, and supporting guidance may evolve through new append-only changes. Adopting projects should record the protocol version, exact source revision, and local policy they use.
 
 ## License
 

@@ -7,6 +7,7 @@
       "project_id",
       "project",
       "purpose",
+      "gbcl.protocol_version",
       "gbcl.revision",
       "gbcl.external_changes_policy"
     ]
@@ -23,6 +24,7 @@
     "protocol": "GbCL.md"
   },
   "gbcl": {
+    "protocol_version": "1.1",
     "source": "https://github.com/vitalii-kaplan/git-backed-change-ledger",
     "revision": "REPLACE_WITH_GBCL_RELEASE_TAG_OR_SOURCE_COMMIT",
     "external_changes_policy": "REPOSITORY_LOCKDOWN"

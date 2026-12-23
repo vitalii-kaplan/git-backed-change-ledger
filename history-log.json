@@ -11,6 +11,7 @@
     "protocol": "GbCL.md"
   },
   "gbcl": {
+    "protocol_version": "1.1",
     "external_changes_policy": "TARGET_LOCKDOWN"
   },
   "records": [
@@ -177,6 +178,48 @@
         "The starter-kit adoption flow was reviewed and structurally validated but was not executed in a separate test repository.",
         "This revision does not add a machine-readable commit-authorization setting or a provisional work-in-progress UID.",
         "No downstream project synchronization, release tag, push, or publication was performed."
+      ]
+    },
+    {
+      "id": "2026-12-23-add-protocol-versioning",
+      "change_uid": "1798041286",
+      "date": "2026-12-23",
+      "actor": "Vitalii Kaplan and Codex",
+      "message": "Add protocol versioning",
+      "activity": "Established explicit MAJOR.MINOR versioning for GbCL and assigned protocol version 1.1 to the current coherent root and starter-kit protocol.",
+      "reviewed": [
+        "GbCL.md version placement, ledger examples, and root-to-starter promotion rules",
+        "README.md public status and adoption explanation",
+        "starter-kit/ADOPTION.md initialization and validation instructions",
+        "The root and starter-kit ledger metadata structures",
+        "Vitalii Kaplan's decision to use protocol version 1.1 and commit the change"
+      ],
+      "changes": [
+        "Added the authoritative Protocol version: 1.1 identifier below the GbCL.md title in both root and starter-kit copies.",
+        "Defined MAJOR.MINOR increment rules and separated protocol version from ledger schema_version and exact source revision.",
+        "Added gbcl.protocol_version 1.1 to the source-project ledger and starter-kit ledger template.",
+        "Updated starter-kit adoption instructions to verify and record the protocol version while retaining exact source-revision provenance.",
+        "Updated README.md to explain version identity and publish 1.1 as the current protocol version.",
+        "Corrected the generic ledger example in GbCL.md to use the current 1.2 ledger schema version."
+      ],
+      "key_findings": [
+        "Protocol version, ledger schema version, and exact source revision identify different things and must remain separate.",
+        "One authoritative numeric version in GbCL.md avoids duplicated version values across normative documents.",
+        "The current checkpoint protocol is version 1.1; the earlier coherent starter-kit protocol is treated as its implicit 1.0 baseline."
+      ],
+      "validation": [
+        "Parsed the root and starter-kit history-log.json files with jq.",
+        "Confirmed protocol version 1.1 matches in the root document, starter document, source-project ledger, and starter ledger template.",
+        "Checked all relative Markdown links in the repository and confirmed they resolve.",
+        "Compared both starter-kit protocol files with their root sources and confirmed that only the required origin and license sections differ.",
+        "Ran git diff --check before and after ledger finalization.",
+        "Confirmed that all earlier ledger records remain unchanged.",
+        "Inspected the staged diff and path list and confirmed that they contain only this protocol-versioning checkpoint.",
+        "Confirmed that the ledger change UID and message match the commit subject."
+      ],
+      "limitations": [
+        "Version 1.0 is an implicit historical baseline and was not added retroactively to earlier files or commits.",
+        "No release tag, downstream synchronization, push, or publication was performed."
       ]
     }
   ]
