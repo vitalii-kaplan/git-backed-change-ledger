@@ -11,7 +11,7 @@
     "protocol": "GbCL.md"
   },
   "gbcl": {
-    "protocol_version": "1.1",
+    "protocol_version": "1.2",
     "external_changes_policy": "TARGET_LOCKDOWN"
   },
   "records": [
@@ -220,6 +220,39 @@
       "limitations": [
         "Version 1.0 is an implicit historical baseline and was not added retroactively to earlier files or commits.",
         "No release tag, downstream synchronization, push, or publication was performed."
+      ]
+    },
+    {
+      "id": "2026-12-24-adopt-message-first-gbcl-subjects",
+      "change_uid": "1798109142",
+      "date": "2026-12-24",
+      "actor": "Codex",
+      "message": "Adopt message-first GbCL subjects",
+      "activity": "Adopted GbCL 1.2 and updated the starter kit and public guidance.",
+      "reviewed": [
+        "The proposals for message-first subjects, starter-kit AI prompts, and the previously adopted work-in-progress rules.",
+        "The core protocol, external-change policies, public README, starter-kit adoption guide, and ledger metadata."
+      ],
+      "changes": [
+        "Moved the message to the start of the commit subject and documented the identifiers-first format for historical checkpoints.",
+        "Promoted the GbCL 1.2 core rules to the starter kit and synchronized the public examples, initialization subject and protocol-version metadata.",
+        "Added four copy-ready AI prompts for adoption preparation, provisional edits, work resumption and checkpoint authorization.",
+        "Retained both new proposals with their adoption status."
+      ],
+      "key_findings": [
+        "The checkpoint that adopts 1.2 starts using message-first subjects. Earlier commits keep the subject format used at creation.",
+        "The subject order changes while the project ID, UID, exact ledger message and ledger schema retain their existing meanings."
+      ],
+      "validation": [
+        "Parsed both ledgers and checked their protocol and schema versions.",
+        "Resolved 20 relative Markdown links and compared the root and starter-kit protocol files.",
+        "Verified all five prior ledger records and their identifier-first Git subjects.",
+        "Initialized the five starter-kit files in an isolated repository and verified the message-first initialization commit against its ledger and path list.",
+        "Ran git diff --check on the protocol and adoption edits."
+      ],
+      "limitations": [
+        "The isolated adoption test used the pre-commit starter-kit snapshot, with the exact source revision recorded as unknown.",
+        "Downstream repositories and third-party tooling were outside this activity."
       ]
     }
   ]

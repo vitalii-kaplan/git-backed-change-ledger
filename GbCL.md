@@ -1,6 +1,6 @@
 # Git-backed Change Ledger (GbCL)
 
-**Protocol version:** 1.1
+**Protocol version:** 1.2
 
 ## Purpose
 
@@ -70,14 +70,16 @@ Keep details in the ledger, not in the subject.
 Use:
 
 ```text
-[PROJECT_ID][CHANGE_UID] MESSAGE
+MESSAGE [PROJECT_ID][CHANGE_UID]
 ```
 
 Example:
 
 ```text
-[example-project][1735689600] Update evidence checklist
+Update evidence checklist [example-project][1735689600]
 ```
+
+Separate the message and bracketed suffix with one space. Store only the message text in the ledger's `message` field.
 
 ## Ledger record
 
@@ -149,7 +151,7 @@ For a file-changing activity:
 10. Recheck Git state for concurrent, external or unresolved changes.
 11. Stage only related paths, including `history-log.json`.
 12. Inspect the staged diff and path list. Confirm one logical change in one project.
-13. Commit with `[PROJECT_ID][CHANGE_UID] MESSAGE`.
+13. Commit with `MESSAGE [PROJECT_ID][CHANGE_UID]`.
 14. Verify the commit. Report its hash, subject and actual paths.
 
 If authorization is required but missing, stop after Step 5. Leave the edits uncommitted, report them as work in progress, and do not generate the final UID, append the completed record, stage or commit.
@@ -166,7 +168,7 @@ A project may set one policy in its ledger:
 
 ```json
 "gbcl": {
-  "protocol_version": "1.1",
+  "protocol_version": "1.2",
   "external_changes_policy": "TARGET_LOCKDOWN"
 }
 ```
@@ -227,6 +229,20 @@ Then use `git show COMMIT` to inspect the authoritative change and matching ledg
 Apply GbCL prospectively. Do not rewrite old commits only to add UIDs or convert old records. Old changes may remain unlinked unless a separate migration is justified.
 
 After a legitimate rebase or cherry-pick, the same UID may point to a different hash. If several branches contain the UID, use branch context.
+
+## Obsolete Rules by Protocol Version
+
+Apply the subject rule in effect when each checkpoint was created. Use the message-first format starting with the checkpoint that adopts 1.2. Readers of mixed-version history should recognize both formats. Update any tooling that assumes the identifiers appear first before adopting 1.2.
+
+### GbCL 1.1
+
+Version 1.1 and the implicit 1.0 baseline put the identifiers first:
+
+```text
+[PROJECT_ID][CHANGE_UID] MESSAGE
+```
+
+Preserve those commits and ledger records. The project ID, UID and message still link them.
 
 ## Variants
 

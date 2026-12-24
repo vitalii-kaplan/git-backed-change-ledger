@@ -122,7 +122,7 @@ Before committing:
 Commit with:
 
 ```text
-[PROJECT_ID][CHANGE_UID] Initialize GbCL
+Initialize GbCL [PROJECT_ID][CHANGE_UID]
 ```
 
 Then inspect the commit. Verify its subject and paths. Report the hash and any remaining external or unresolved changes.
@@ -136,3 +136,23 @@ Keep `ADOPTION.md`, both protocol files, `GbCL-LICENSE` and the initialized ledg
 Use `GbCL.md` for future work. Load `GbCL-External-Changes.md` when its trigger applies.
 
 Project-specific AI guidance is optional. It should describe the adopting project. Do not copy the source repository's `AGENTS.md` or treat it as part of GbCL.
+
+## Example prompts for AI assistants
+
+These optional prompts illustrate the workflow in this guide and [GbCL.md](GbCL.md). Replace bracketed placeholders with your project details.
+
+### Prepare adoption for review
+
+> The starter-kit files are in the repository root. Read `ADOPTION.md` and prepare GbCL for this project. Use `REPOSITORY_LOCKDOWN` and leave the setup uncommitted for my review.
+
+### Make a change
+
+> Update [file or feature] to [desired outcome]. Follow this project's GbCL guidance, validate the result, and leave the edits as uncommitted work in progress.
+
+### Resume work
+
+> Resume [activity]. Inspect Git state and identify which edits belong to this activity before making changes. Report any edits whose ownership, purpose, or relationship to the activity is unclear and follow the project's external-change policy.
+
+### Authorize a checkpoint
+
+> Commit the reviewed changes for [activity] using GbCL. Include the matching ledger record and report the commit hash and committed paths.

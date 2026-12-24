@@ -30,8 +30,10 @@ Each completed logical change receives one POSIX-seconds UID. The ledger record 
 The corresponding commit uses the same values:
 
 ```text
-[example-project][1735689600] Update evidence checklist
+Update evidence checklist [example-project][1735689600]
 ```
+
+GbCL 1.2 puts the message first so it is visible when Git interfaces shorten the subject. Earlier checkpoints retain their identifier-first subjects.
 
 The ledger records the activity, reviewed material, changes, findings, validation, and limitations. The commit contains the ledger update together with the files described by that record. Provisional edits may remain uncommitted while an identified logical activity is being developed and reviewed. The durable GbCL checkpoint is created only when the activity is stable and an applicable user or project policy authorizes the commit.
 
@@ -58,7 +60,7 @@ GbCL uses a `MAJOR.MINOR` protocol version. This is separate from the ledger sch
 5. Generate an unused POSIX-seconds change UID and choose the final shared message.
 6. Append the detailed completed record to `history-log.json`.
 7. Validate the ledger and inspect the working-tree and staged diffs.
-8. Commit the related files with `[PROJECT_ID][CHANGE_UID] MESSAGE`.
+8. Commit the related files with `MESSAGE [PROJECT_ID][CHANGE_UID]`.
 9. Verify the resulting commit and report its hash.
 
 If commit authorization is not available, leave the edits uncommitted and report them as work in progress without finalizing a ledger record. See [GbCL.md](GbCL.md) for the complete method. If external or unresolved changes are present, follow [GbCL-External-Changes.md](GbCL-External-Changes.md) before editing or committing.
@@ -86,7 +88,7 @@ Projects can retain their own descriptive ledger fields. GbCL defines the linkag
 
 ## Project status
 
-The current protocol version is **1.1**. GbCL remains under active development, and its protocol, ledger schema, and supporting guidance may evolve through new append-only changes. Adopting projects should record the protocol version, exact source revision, and local policy they use.
+The current protocol version is **1.2**. GbCL remains under active development, and its protocol, ledger schema, and supporting guidance may evolve through new append-only changes. Adopting projects should record the protocol version, exact source revision, and local policy they use.
 
 ## License
 
