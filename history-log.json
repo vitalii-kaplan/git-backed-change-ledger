@@ -254,6 +254,26 @@
         "The isolated adoption test used the pre-commit starter-kit snapshot, with the exact source revision recorded as unknown.",
         "Downstream repositories and third-party tooling were outside this activity."
       ]
+    },
+    {
+      "id": "2026-12-24-add-readme-release-notes",
+      "change_uid": "1798109769",
+      "date": "2026-12-24",
+      "actor": "Codex",
+      "message": "Add README release notes",
+      "activity": "Documented the dates and main changes for GbCL versions 1.0 through 1.2.",
+      "reviewed": [
+        "README.md, GbCL.md, and the Git and ledger records for the initial starter kit, versioning rules, and message-first subjects."
+      ],
+      "changes": [
+        "Added a Release notes section after Project status with dated summaries for versions 1.2, 1.1, and the implicit 1.0 baseline."
+      ],
+      "validation": [
+        "Cross-checked version dates against Git and ledger history and ran git diff --check on the README edit."
+      ],
+      "limitations": [
+        "The dates identify repository milestones. No release tags exist for these versions."
+      ]
     }
   ]
 }

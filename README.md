@@ -90,6 +90,14 @@ Projects can retain their own descriptive ledger fields. GbCL defines the linkag
 
 The current protocol version is **1.2**. GbCL remains under active development, and its protocol, ledger schema, and supporting guidance may evolve through new append-only changes. Adopting projects should record the protocol version, exact source revision, and local policy they use.
 
+## Release notes
+
+Dates reflect when each protocol version was recorded in this repository.
+
+- **1.2 — 24 December 2026.** Put the message first in new commit subjects and documented how to read older identifier-first subjects. Added four starter-kit prompts for preparing adoption, editing, resuming work, and authorizing a checkpoint.
+- **1.1 — 23 December 2026.** Distinguished uncommitted work in progress from authorized checkpoints, clarified how to resume work in a dirty repository, and introduced explicit protocol versioning.
+- **1.0 — 21 December 2026 (implicit baseline).** Established the ledger-to-commit link, external-change policies, and a portable starter kit for new projects.
+
 ## License
 
 This project is available under the terms in [LICENSE](LICENSE).
