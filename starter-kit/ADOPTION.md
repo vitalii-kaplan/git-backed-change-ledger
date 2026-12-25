@@ -47,7 +47,7 @@ Adopt GbCL prospectively. Do not rewrite old commits or create records for work 
 
 In `history-log.json`, replace every value that starts with `REPLACE_WITH_`:
 
-- set `project_id` to the project root directory name;
+- choose a stable `project_id` for the project;
 - set `project` to a readable project name;
 - set `purpose` to what this ledger records; and
 - set `gbcl.revision` to the GbCL release tag or source commit.
@@ -122,7 +122,7 @@ Before committing:
 Commit with:
 
 ```text
-Initialize GbCL [PROJECT_ID][CHANGE_UID]
+Initialize GbCL [CHANGE_UID]
 ```
 
 Then inspect the commit. Verify its subject and paths. Report the hash and any remaining external or unresolved changes.

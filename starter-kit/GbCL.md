@@ -1,12 +1,12 @@
 # Git-backed Change Ledger (GbCL)
 
-**Protocol version:** 1.2
+**Protocol version:** 1.3
 
 ## Purpose
 
 Git-backed Change Ledger (GbCL) links a structured project ledger to the exact file changes stored in Git.
 
-The ledger explains a completed checkpoint: its purpose, scope, review, validation, findings and limits. The Git commit is the authoritative file change. A shared project ID, change UID and message link them without storing the commit hash in the ledger.
+The ledger explains a completed checkpoint: its purpose, scope, review, validation, findings and limits. The Git commit is the authoritative file change. A shared change UID and message link them without storing the commit hash in the ledger.
 
 Use GbCL when Git history alone is too brief and a narrative log alone cannot show the exact changes.
 
@@ -24,7 +24,7 @@ Each completed checkpoint has:
 1. a record in `history-log.json`; and
 2. a commit that includes the changed files and the ledger update.
 
-The record and commit share the project ID, change UID and short message. The UID is the durable join key. Do not store the commit hash in the same record: it does not exist before the commit, adding it would change the commit, and rebases or cherry-picks may change it.
+The record and commit share the change UID and short message. The UID is the durable join key within the project ledger. Do not store the commit hash in the same record: it does not exist before the commit, adding it would change the commit, and rebases or cherry-picks may change it.
 
 ## Protocol versioning
 
@@ -47,7 +47,7 @@ When promoting a root protocol revision to `starter-kit/`, copy the same protoco
 
 ### Project ID
 
-Use the project root directory name. Keep the original ID in old records and commits if the directory is later renamed.
+Choose a stable project ID at initialization and store it as `history-log.json.project_id`. An in-repository project directory name can serve as the initial value. Use the stored ID across clones, worktrees and directory renames. Existing projects retain their configured ID when upgrading.
 
 ### Change UID
 
@@ -67,19 +67,13 @@ Keep details in the ledger, not in the subject.
 
 ### Commit subject
 
-Use:
+Use `MESSAGE [CHANGE_UID]` for every checkpoint, including initialization.
 
 ```text
-MESSAGE [PROJECT_ID][CHANGE_UID]
+Update evidence checklist [1735689600]
 ```
 
-Example:
-
-```text
-Update evidence checklist [example-project][1735689600]
-```
-
-Separate the message and bracketed suffix with one space. Store only the message text in the ledger's `message` field.
+Separate the message and bracketed UID with one space. Store only the message text in the ledger's `message` field. Keep `project_id` in the ledger metadata.
 
 ## Ledger record
 
@@ -123,12 +117,15 @@ Projects may add fields or omit optional fields that do not apply. Follow these 
 - `validation`: list only completed checks and their results.
 - `limitations`: record unresolved issues, assumptions and scope limits.
 
-Where practical, declare the schema version and stable project ID at the top level:
+Store the project ID at the top level of the ledger.
 
 ```json
 {
   "schema_version": "1.2",
   "project_id": "example-project",
+  "gbcl": {
+    "protocol_version": "1.3"
+  },
   "records": []
 }
 ```
@@ -151,7 +148,7 @@ For a file-changing activity:
 10. Recheck Git state for concurrent, external or unresolved changes.
 11. Stage only related paths, including `history-log.json`.
 12. Inspect the staged diff and path list. Confirm one logical change in one project.
-13. Commit with `MESSAGE [PROJECT_ID][CHANGE_UID]`.
+13. Commit with `MESSAGE [CHANGE_UID]`.
 14. Verify the commit. Report its hash, subject and actual paths.
 
 If authorization is required but missing, stop after Step 5. Leave the edits uncommitted, report them as work in progress, and do not generate the final UID, append the completed record, stage or commit.
@@ -168,7 +165,7 @@ A project may set one policy in its ledger:
 
 ```json
 "gbcl": {
-  "protocol_version": "1.2",
+  "protocol_version": "1.3",
   "external_changes_policy": "TARGET_LOCKDOWN"
 }
 ```
@@ -210,10 +207,16 @@ Find a UID:
 git log --all --grep='1735689600'
 ```
 
-Find a project:
+Find commits that updated a project ledger from the Git repository root.
 
 ```bash
-git log --all --grep='\[example-project\]'
+git log --all -- path/to/project/history-log.json
+```
+
+If multiple projects use the same UID, filter the UID search by ledger path.
+
+```bash
+git log --all --grep='1735689600' -- path/to/project/history-log.json
 ```
 
 Find words from the message:
@@ -232,7 +235,15 @@ After a legitimate rebase or cherry-pick, the same UID may point to a different 
 
 ## Obsolete Rules by Protocol Version
 
-Apply the subject rule in effect when each checkpoint was created. Use the message-first format starting with the checkpoint that adopts 1.2. Readers of mixed-version history should recognize both formats. Update any tooling that assumes the identifiers appear first before adopting 1.2.
+Apply the subject rule in effect when each checkpoint was created. Use `MESSAGE [CHANGE_UID]` starting with the checkpoint that adopts 1.3. Readers of mixed-version history should recognize the 1.3 format and the earlier formats below. Before upgrading, update any tooling that requires a project ID in the subject.
+
+### GbCL 1.2
+
+Starting with the checkpoint that adopted 1.2, the message came first and the project ID was required.
+
+```text
+MESSAGE [PROJECT_ID][CHANGE_UID]
+```
 
 ### GbCL 1.1
 

@@ -11,7 +11,7 @@
     "protocol": "GbCL.md"
   },
   "gbcl": {
-    "protocol_version": "1.2",
+    "protocol_version": "1.3",
     "external_changes_policy": "TARGET_LOCKDOWN"
   },
   "records": [
@@ -273,6 +273,31 @@
       ],
       "limitations": [
         "The dates identify repository milestones. No release tags exist for these versions."
+      ]
+    },
+    {
+      "id": "2026-12-25-adopt-gbcl-1-3",
+      "change_uid": "1798213923",
+      "date": "2026-12-25",
+      "actor": "Codex",
+      "message": "Adopt GbCL 1.3",
+      "activity": "Simplified new GbCL commit subjects and promoted the updated protocol to the starter kit.",
+      "reviewed": [
+        "The user-approved subject format, the root and starter-kit protocol documents, the adoption guide, both ledgers, and the README."
+      ],
+      "changes": [
+        "Use the message and change UID in every new commit subject. Retain the stable project ID in ledger metadata.",
+        "Document the earlier subject formats and use project ledger paths to scope Git history searches.",
+        "Promote both protocol documents and update the starter template, initialization example, and public documentation to 1.3."
+      ],
+      "validation": [
+        "Parsed both ledgers and checked the protocol and schema versions.",
+        "Compared both promoted protocol documents with the root versions, checked the license notices, and resolved 16 relative Markdown links.",
+        "Verified the first commit in an isolated five-file adoption against its UID-only subject, ledger, and committed paths.",
+        "Ran git diff --check on the working changes."
+      ],
+      "limitations": [
+        "The isolated adoption used a pre-commit snapshot with an unknown exact source revision."
       ]
     }
   ]

@@ -25,7 +25,7 @@ If a change appears after the first check and was not deliberately made for the 
 - **Target files:** files the activity must modify, stage or commit. `history-log.json` is always a target for a file-changing activity.
 - **Disjoint changes:** changes outside the target files.
 - **Overlapping changes:** changes in a target file, even on different lines.
-- **Project scope:** the project root named by `project_id`.
+- **Project scope:** the project root directory containing the project's `history-log.json`.
 - **Repository scope:** the complete Git worktree, which may contain several projects.
 
 ## Configuration
